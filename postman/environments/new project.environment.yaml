@@ -1,0 +1,4 @@
+name: new project
+values:
+  - key: base_url
+    value: ''

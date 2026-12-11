@@ -2,156 +2,211 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
+    
     public function index()
     {
-        $products = Product::with('category')->latest()->get();
+        $products = Product::with([
+            'category',
+            'attributes.values',
+            'variants.attributeValues.attribute',
+            'customFields',
+        ])->latest()->get();
 
         return response()->json([
             'success' => true,
             'message' => 'Products retrieved successfully',
-            'data' => $products
+            'data' => $products,
         ], 200);
     }
 
-
+   
     public function show($id)
     {
-        $product = Product::with('category')->find($id);
+        $product = Product::with([
+            'category',
+            'attributes.values',
+            'variants.attributeValues.attribute',
+            'customFields',
+        ])->find($id);
 
         if (!$product) {
             return response()->json([
                 'success' => false,
-                'message' => 'Product not found'
+                'message' => 'Product not found',
             ], 404);
         }
 
         return response()->json([
             'success' => true,
             'message' => 'Product retrieved successfully',
-            'data' => $product
+            'data' => $product,
         ], 200);
     }
 
+  
+    public function store(StoreProductRequest $request)
+    {
+        $validated = $request->validated();
 
-    public function store(Request $request)
-{
-    $validated = $request->validate([
-        'category_id' => 'required|exists:categories,id',
-        'name' => 'required|string|max:255',
-        'description' => 'nullable|string',
-        'price' => 'required|numeric|min:0',
-        'stock' => 'required|integer|min:0',
-        'image' => 'nullable|string',
-        'status' => 'boolean',
-    ]);
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')
+                ->store('products', 'public');
+        }
 
-    $product = Product::create($validated);
+        $product = Product::create($validated);
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Product created successfully',
-        'data' => $product
-    ], 201);
-}
-
-public function update(Request $request, $id)
-{
-    $product = Product::find($id);
-
-    if (!$product) {
         return response()->json([
-            'success' => false,
-            'message' => 'Product not found'
-        ], 404);
+            'success' => true,
+            'message' => 'Product created successfully',
+            'data' => $product->load('category'),
+        ], 201);
     }
 
-    $validated = $request->validate([
-        'category_id' => 'sometimes|required|exists:categories,id',
-        'name' => 'sometimes|required|string|max:255',
-        'description' => 'nullable|string',
-        'price' => 'sometimes|required|numeric|min:0',
-        'stock' => 'sometimes|required|integer|min:0',
-        'image' => 'nullable|string',
-        'status' => 'sometimes|boolean',
-    ]);
+   
+    public function update(UpdateProductRequest $request, $id)
+    {
+        $product = Product::find($id);
 
-    $product->update($validated);
+        if (!$product) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Product not found',
+            ], 404);
+        }
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Product updated successfully',
-        'data' => $product
-    ], 200);
-}
+        $validated = $request->validated();
 
-public function destroy($id)
-{
-    $product = Product::find($id);
+        if ($request->hasFile('image')) {
 
-    if (!$product) {
+            if ($product->image) {
+                Storage::disk('public')->delete($product->image);
+            }
+
+            $validated['image'] = $request->file('image')
+                ->store('products', 'public');
+        }
+
+        $product->update($validated);
+
         return response()->json([
-            'success' => false,
-            'message' => 'Product not found'
-        ], 404);
+            'success' => true,
+            'message' => 'Product updated successfully',
+            'data' => $product->fresh()->load('category'),
+        ], 200);
     }
 
-    if ($product->orderItems()->exists()) {
+    
+    public function destroy($id)
+    {
+        $product = Product::find($id);
+
+        if (!$product) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Product not found',
+            ], 404);
+        }
+
+        if ($product->orderItems()->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Cannot delete product because it exists in orders',
+            ], 409);
+        }
+
+        if ($product->image) {
+            Storage::disk('public')->delete($product->image);
+        }
+
+        $product->delete();
+
         return response()->json([
-            'success' => false,
-            'message' => 'Cannot delete product because it exists in orders'
-        ], 409);
+            'success' => true,
+            'message' => 'Product deleted successfully',
+        ], 200);
     }
 
-    $product->delete();
+    
+    public function customerIndex()
+    {
+        $products = Product::with([
+            'category',
+            'attributes.values',
+            'variants' => function ($query) {
+                $query->where('status', true)
+                    ->with('attributeValues.attribute');
+            },
+            'customFields' => function ($query) {
+                $query->where('status', true)
+                    ->orderBy('sort_order');
+            },
+        ])
+            ->where('status', true)
+            ->whereHas('category', function ($query) {
+                $query->where('status', true);
+            })
+            ->where(function ($query) {
+                $query->whereDoesntHave('variants')
+                    ->orWhereHas('variants', function ($variantQuery) {
+                        $variantQuery->where('status', true);
+                    });
+            })
+            ->latest()
+            ->get();
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Product deleted successfully'
-    ], 200);
-}
-
-public function customerIndex()
-{
-    $products = Product::with('category')
-        ->where('status', true)
-        ->whereHas('category', function ($query) {
-            $query->where('status', true);
-        })
-        ->latest()
-        ->get();
-
-    return response()->json([
-        'success' => true,
-        'message' => 'Products retrieved successfully',
-        'data' => $products
-    ], 200);
-}
-
-public function customerShow($id)
-{
-    $product = Product::with('category')
-        ->where('status', true)
-        ->whereHas('category', function ($query) {
-            $query->where('status', true);
-        })
-        ->find($id);
-
-    if (!$product) {
         return response()->json([
-            'success' => false,
-            'message' => 'Product not found'
-        ], 404);
+            'success' => true,
+            'message' => 'Products retrieved successfully',
+            'data' => $products,
+        ], 200);
     }
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Product retrieved successfully',
-        'data' => $product
-    ], 200);
-}
+    
+    public function customerShow($id)
+    {
+        $product = Product::with([
+            'category',
+            'attributes.values',
+            'variants' => function ($query) {
+                $query->where('status', true)
+                    ->with('attributeValues.attribute');
+            },
+            'customFields' => function ($query) {
+                $query->where('status', true)
+                    ->orderBy('sort_order');
+            },
+        ])
+            ->where('status', true)
+            ->whereHas('category', function ($query) {
+                $query->where('status', true);
+            })
+            ->where(function ($query) {
+                $query->whereDoesntHave('variants')
+                    ->orWhereHas('variants', function ($variantQuery) {
+                        $variantQuery->where('status', true);
+                    });
+            })
+            ->find($id);
+
+        if (!$product) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Product not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Product retrieved successfully',
+            'data' => $product,
+        ], 200);
+    }
 }

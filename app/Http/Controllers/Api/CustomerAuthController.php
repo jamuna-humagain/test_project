@@ -19,6 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\password;
 use Str;
+use App\Mail\CustomerPasswordResetMail;
 
 
 class CustomerAuthController extends Controller
@@ -53,7 +54,7 @@ class CustomerAuthController extends Controller
             'phone'=>$request->phone
         ]);
 
-        $token = $customer->createToken('customer-token')->plainTextToken();
+        $token = $customer->createToken('customer-token')->plainTextToken;
 
         return response()->json([
             'success'=>true,
@@ -100,14 +101,14 @@ class CustomerAuthController extends Controller
     public function login(LoginCustomerRequest $request){
         $customer = Customer::where('email',$request->email)->first();
 
-        if(!$customer || Hash::check($request->password,$customer->password)){
+       if (!$customer || !Hash::check($request->password, $customer->password)) {
             return response()->json([
                 'success'=>false,
                 'message'=>'Invalid email or password'
             ],401);
         }
 
-        $token= $customer->createToken('customer-token')->plainTextToken();
+        $token= $customer->createToken('customer-token')->plainTextToken;
 
         return response()->json([
             'success'=>true,
@@ -187,13 +188,11 @@ public function forgotPassword(ForgotPasswordRequest $request)
             ]
         );
 
-        Mail::raw(
-            "Your password reset token is: {$token}\n\nThis token expires in 15 minutes.",
-            function ($message) use ($customer) {
-                $message->to($customer->email)
-                    ->subject('Customer Password Reset');
-            }
+
+        Mail::to($customer->email)->send(
+            new CustomerPasswordResetMail($customer,$token)
         );
+        
     }
 
     return response()->json([

@@ -101,6 +101,6 @@ class CategoryController extends Controller
         return response()->json([
             'success'=>true,
             'message'=>'Category deleted successfully'
-        ]);
+        ]); 
     }
 }
