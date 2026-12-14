@@ -84,9 +84,8 @@ Route::prefix('admin')->group(function () {
 
 Route::prefix('customer')->group(function () {
 
-   
+    Route::post('/login',[CustomerAuthController::class,'login']);
     Route::post('/register', [CustomerAuthController::class, 'register']);
-    Route::post('/login', [CustomerAuthController::class, 'login']);
     Route::post('/forgot-password', [CustomerAuthController::class, 'forgotpassword']);
     Route::post('/reset-password', [CustomerAuthController::class, 'resetPassword']);
 
