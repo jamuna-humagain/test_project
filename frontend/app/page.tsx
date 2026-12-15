@@ -1,69 +1,220 @@
-import Image from "next/image";
 
-export default function Home() {
+"use client";
+
+import { useEffect, useState } from "react";
+import api from "@/lib/api";
+
+interface Category {
+  id: number;
+  name: string;
+  description: string | null;
+}
+
+interface Product {
+  id: number;
+  category_id: number;
+  name: string;
+  description: string | null;
+  price: string;
+  stock: number;
+  image: string | null;
+  category: Category;
+}
+
+export default function HomePage() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchHomeData = async () => {
+      try {
+        const [categoryResponse, productResponse] = await Promise.all([
+          api.get("/customer/categories"),
+          api.get("/customer/products"),
+        ]);
+
+        setCategories(categoryResponse.data.data);
+        setProducts(productResponse.data.data);
+      } catch (err) {
+        console.error("Error fetching homepage data:", err);
+        setError("Unable to load products. Please try again later.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHomeData();
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main style={{ fontFamily: "Arial, sans-serif", color: "#222" }}>
+      <nav style={{
+        display: "flex",
+        justifyContent: "space-between",
+        padding: "20px 6%",
+        background: "#172554",
+        color: "white",
+      }}>
+        <h2>CUBIT</h2>
+        <div style={{ display: "flex", gap: "25px" }}>
+          <a href="/" style={{ color: "white" }}>Home</a>
+          <a href="/customer/login" style={{ color: "white" }}>Login</a>
+          <a href="/cart" style={{ color: "white" }}>Cart</a>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </nav>
+
+      <section style={{
+        background: "#eff6ff",
+        padding: "65px 20px",
+        textAlign: "center",
+      }}>
+        <h1 style={{ fontSize: "36px" }}>
+          Discover the Products
+        </h1>
+        <p>Explore our latest collection.</p>
+      </section>
+
+      
+<section
+  style={{
+    padding: "40px 6%",
+    backgroundColor: "#ffffff",
+    color: "#222222",
+  }}
+>
+  <h2 style={{ color: "#172554", marginBottom: "20px" }}>
+    Shop by Category
+  </h2>
+
+  {loading ? (
+    <p>Loading categories...</p>
+  ) : (
+    <div
+      style={{
+        display: "flex",
+        gap: "15px",
+        flexWrap: "wrap",
+      }}
+    >
+      {categories.map((category) => (
+        <div
+          key={category.id}
+          style={{
+            padding: "20px",
+            backgroundColor: "#f1f5f9",
+            color: "#222222",
+            borderRadius: "8px",
+            minWidth: "150px",
+          }}
+        >
+          {category.name}
         </div>
-      </main>
+      ))}
     </div>
+  )}
+</section>
+
+<section
+  style={{
+    padding: "20px 6% 50px",
+    backgroundColor: "#ffffff",
+    color: "#222222",
+  }}
+>
+  <h2 style={{ color: "#172554", marginBottom: "20px" }}>
+    Featured Products
+  </h2>
+
+  {loading && <p>Loading products...</p>}
+
+  {error && <p style={{ color: "red" }}>{error}</p>}
+
+  {!loading && !error && products.length === 0 && (
+    <p>No products available.</p>
+  )}
+
+  <div
+    style={{
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+      gap: "20px",
+    }}
+  >
+    {products.map((product) => (
+      <div
+        key={product.id}
+        style={{
+          border: "1px solid #dddddd",
+          borderRadius: "8px",
+          padding: "20px",
+          backgroundColor: "#ffffff",
+          color: "#222222",
+        }}
+      >
+
+        <div style={{
+           height: "150px",
+           backgroundColor: "#f1f5f9",
+           display: "flex",
+           alignItems: "center",
+           justifyContent: "center",
+           marginBottom: "15px",
+           color: "#64748b",
+           overflow: "hidden",
+        }}>
+        {product.image ? (
+    <img
+      src={`http://127.0.0.1:8000/storage/${product.image}`}
+      alt={product.name}
+      style={{
+        width: "100%",
+        height: "100%",
+        objectFit: "cover",
+      }}
+    />
+  ) : (
+    "No Image"
+  )}
+</div>
+        {/* <div
+          style={{
+            height: "150px",
+            backgroundColor: "#f1f5f9",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: "15px",
+            color: "#64748b",
+          }}
+        >
+          No Image
+        </div> */}
+
+        <h3>{product.name}</h3>
+        <p>{product.category?.name}</p>
+        <p>{product.description}</p>
+
+        <strong>
+          Rs. {Number(product.price).toLocaleString("en-IN")}
+        </strong>
+
+        <p>Stock: {product.stock}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+
+      <footer style={{
+        background: "#172554",
+        color: "white",
+        textAlign: "center",
+        padding: "20px",
+      }}>
+        <p> 2026 CUBIT. All rights reserved.</p>
+      </footer>
+    </main>
   );
 }

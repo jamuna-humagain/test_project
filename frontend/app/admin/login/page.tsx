@@ -43,7 +43,7 @@ export default function AdminLoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block mb-1 font-medium text-black">
-              Email
+              Email 
             </label>
 
             <input

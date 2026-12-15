@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 class CategoryController extends Controller
 {
     public function index(Request $request){
-        $categories = Category::latest();
+        $categories = Category::latest()->get();
         return response()->json([
             'success'=>true,
             'message'=>'Categories retrieved successfully',

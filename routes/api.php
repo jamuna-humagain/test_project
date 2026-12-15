@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ProductVariantController;
 use App\Http\Controllers\Admin\ProductCustomFieldController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -89,6 +90,9 @@ Route::prefix('customer')->group(function () {
     Route::post('/forgot-password', [CustomerAuthController::class, 'forgotpassword']);
     Route::post('/reset-password', [CustomerAuthController::class, 'resetPassword']);
 
+    Route::get('/categories',[CategoryController::class,'index']);
+    Route::get('/products',[ProductController::class,'customerIndex']);
+
     
     Route::middleware(['auth:sanctum', 'customer'])->group(function () {
 
@@ -96,11 +100,11 @@ Route::prefix('customer')->group(function () {
         Route::put('/profile', [CustomerAuthController::class, 'updateProfile']);
 
         
-        Route::get('/categories', [CategoryController::class, 'index']);
+        // Route::get('/categories', [CategoryController::class, 'index']);
         Route::get('/categories/{id}', [CategoryController::class, 'show']);
 
         
-        Route::get('/products', [ProductController::class, 'customerIndex']);
+        // Route::get('/products', [ProductController::class, 'customerIndex']);
         Route::get('/products/{id}', [ProductController::class, 'customerShow']);
 
       
