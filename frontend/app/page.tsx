@@ -26,6 +26,16 @@ export default function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const[selectedCategoryId, setSelectedCategoryID]= useState<number | null>(null);
+
+  
+
+  const filteredProducts =
+  selectedCategoryId === null
+    ? products
+    : products.filter(
+        (product) => product.category_id === selectedCategoryId
+      );
 
   useEffect(() => {
     const fetchHomeData = async () => {
@@ -34,6 +44,8 @@ export default function HomePage() {
           api.get("/customer/categories"),
           api.get("/customer/products"),
         ]);
+
+        
 
         setCategories(categoryResponse.data.data);
         setProducts(productResponse.data.data);
@@ -99,19 +111,21 @@ export default function HomePage() {
       }}
     >
       {categories.map((category) => (
-        <div
-          key={category.id}
-          style={{
-            padding: "20px",
-            backgroundColor: "#f1f5f9",
-            color: "#222222",
-            borderRadius: "8px",
-            minWidth: "150px",
-          }}
-        >
-          {category.name}
-        </div>
-      ))}
+  <div
+    key={category.id}
+    onClick={() => setSelectedCategoryID(category.id)}
+    style={{
+      cursor: "pointer",
+      padding: "20px",
+      border: "1px solid #ddd",
+      borderRadius: "8px",
+      backgroundColor:
+        selectedCategoryId === category.id ? "#e0f2fe" : "#ffffff",
+    }}
+  >
+    {category.name}
+  </div>
+))}
     </div>
   )}
 </section>
@@ -142,7 +156,17 @@ export default function HomePage() {
       gap: "20px",
     }}
   >
-    {products.map((product) => (
+    <button
+  onClick={() => setSelectedCategoryID(null)}
+  style={{
+    padding: "10px 20px",
+    cursor: "pointer",
+    marginBottom: "15px",
+  }}
+>
+  All Products
+</button>
+   {filteredProducts.map((product) => (
       <div
         key={product.id}
         style={{
@@ -168,10 +192,13 @@ export default function HomePage() {
     <img
       src={`http://127.0.0.1:8000/storage/${product.image}`}
       alt={product.name}
+      onError={(e)=>{
+        e.currentTarget.style.display= "none";
+      }}
       style={{
         width: "100%",
         height: "100%",
-        objectFit: "cover",
+        objectFit: "contain",
       }}
     />
   ) : (
