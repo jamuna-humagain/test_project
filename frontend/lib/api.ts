@@ -8,4 +8,16 @@ const api = axios.create({
   },
 });
 
+api.interceptors.request.use((config) => {
+  if (typeof window !== "undefined") {
+    const adminToken = sessionStorage.getItem("admin_token");
+
+    if (adminToken) {
+      config.headers.Authorization = `Bearer ${adminToken}`;
+    }
+  }
+
+  return config;
+});
+
 export default api;

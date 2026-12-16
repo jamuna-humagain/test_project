@@ -2,9 +2,13 @@
 "use client";
 
 import { useState } from "react";
+import {useRouter} from "next/navigation";
 import api from "@/lib/api";
 
+
 export default function AdminLoginPage() {
+  const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -22,16 +26,40 @@ export default function AdminLoginPage() {
         password,
       });
 
-      console.log("Login successful:", response.data);
-      setMessage("Admin login successful!");
-    } catch (error: any) {
+      const token = response.data.token;
+
+      if(!token){
+        throw new Error("Authentication token was not returned.");
+      
+      }
+
+      sessionStorage.setItem("admin_token",token);
+
+      setMessage("admin login successful!");
+
+      router.push("/admin/dashboard");
+      
+    } catch(error:any){
       setMessage(
-        error.response?.data?.message || "Login failed. Please try again."
+        error.response?.data?.message ||
+        error.message ||
+        "Login failed. Please try again."
       );
-    } finally {
+    }finally{
       setLoading(false);
     }
   };
+
+  //     console.log("Login successful:", response.data);
+  //     setMessage("Admin login successful!");
+  //   } catch (error: any) {
+  //     setMessage(
+  //       error.response?.data?.message || "Login failed. Please try again."
+  //     );
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-gray-100">
