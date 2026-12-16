@@ -166,6 +166,7 @@ export default function HomePage() {
 >
   All Products
 </button>
+
    {filteredProducts.map((product) => (
       <div
         key={product.id}
