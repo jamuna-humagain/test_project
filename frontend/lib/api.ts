@@ -10,6 +10,12 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
+
+    if(config.data instanceof FormData){
+      config.headers.delete("Content-Type");
+    }
+
+
     const adminToken = sessionStorage.getItem("admin_token");
 
     if (adminToken) {
