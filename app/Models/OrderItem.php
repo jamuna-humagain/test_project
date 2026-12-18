@@ -11,7 +11,7 @@ class OrderItem extends Model
         'order_id',
         'product_id',
         'product_variant_id',
-        'product_variant',
+        'product_name',
         'variant_sku',
         'variant_details',
         'custom_fields',

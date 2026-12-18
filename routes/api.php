@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\AttributeValueController;
 use App\Http\Controllers\Admin\ProductAttributeAssignmentController;
 use App\Http\Controllers\Admin\ProductVariantController;
 use App\Http\Controllers\Admin\ProductCustomFieldController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Models\Category;
@@ -49,8 +50,27 @@ Route::prefix('admin')->group(function () {
         Route::put('/products/{id}', [ProductController::class, 'update']);
         Route::delete('/products/{id}', [ProductController::class, 'destroy']);
 
+        Route::get('/orders',[OrderController::class,'index']);
+        Route::get('/orders/{id}',[OrderController::class,'show']);
+        Route::post('/orders',[OrderController::class,'store']);
+        Route::put('/orders/{id}',[OrderController::class,'update']);
+        Route::delete('/orders/{id}',[OrderController::class,'destroy']);
+
+        Route::get('/customers',[CustomerController::class,'index']);
+        Route::get('/customers/{id}',[CustomerController::class,'show']);
+        Route::post('/customers',[CustomerController::class,'store']);
+        Route::put('/customers/{id}',[CustomerController::class,'update']);
+        Route::delete('/customers/{id}',[CustomerController::class,'destroy']);
+     
+
         
         Route::apiResource('/attributes', ProductAttributeController::class);
+
+        // Route::get('/attributes',[ProductAttributeController::class,'index']);
+        // Route::post('/attributes',[ProductAttributeController::class,'store']);
+        // Route::get('/aattributes/{attribute}',[ProductAttributeController::class,'show']);
+        // Route::put('/attributes/{attribute}',[ProductAttributeController::class,'update']);
+        // Route::delete('/attributes/{attribute}',[ProductAttributeController::class,'destroy']);
 
         
         Route::get('/attributes/{attributeId}/values', [AttributeValueController::class, 'index']);
@@ -76,6 +96,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/products/{productId}/custom-fields/{fieldId}', [ProductCustomFieldController::class, 'show']);
         Route::put('/products/{productId}/custom-fields/{fieldId}', [ProductCustomFieldController::class, 'update']);
         Route::delete('/products/{productId}/custom-fields/{fieldId}', [ProductCustomFieldController::class, 'destroy']);
+
+      
 
     });
 });

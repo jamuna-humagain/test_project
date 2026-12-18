@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreOrderRequest;
+use App\Http\Requests\UpdateOrderStatusRequest;
 use App\Models\Order;
 use App\Models\Product;
 use DB;
@@ -11,6 +12,67 @@ use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
+
+    public function index()
+    {
+        $orders= Order::with(['customer:id,name,email,phone',
+        'orderItems:id,order_id,product_id,product_name,quantity,price',
+        ])->latest()->get();
+
+        return response()->json([
+            'success'=>true,
+            'message'=>'Orders retrieved successfully',
+            'data'=>$orders
+        ],200);
+    }
+
+    public function show($id){
+        $order = Order::with([
+            'customer:id,name,email,phone',
+            'orderItems',
+            'orderItems.product',
+            'orderItems.productVariant',
+        ])->find($id);
+        
+        if(!$order){
+            return response()->json([
+                'success'=>false,
+                'message'=>"Order not found",
+            ],404);
+        }
+        return response()->json([
+            'success'=>true,
+            'message'=>'Order details retrieved successfully',
+            'data'=>$order
+        ],200);
+    }
+
+    public function update(UpdateOrderStatusRequest $request ,$id){
+        $order = Order::find($id);
+
+        if(!$order){
+            return response()->json([
+                'success'=>false,
+                'message'=>'Order not found',
+            ],404);
+        }
+
+        $validated = $request->validated();
+
+        $order->update([
+            'status' => $validated['status'],
+        ]);
+
+        return response()->json([
+            'success'=>true,
+            'message'=>'Order status updated successfully',
+            'data'=>$order->fresh(),
+        ],200);
+    }
+
+    public function destroy($id){
+        //
+    }
     public function store(StoreOrderRequest $request)
     {
         $validated = $request->validated();
