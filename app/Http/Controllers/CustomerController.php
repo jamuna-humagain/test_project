@@ -41,4 +41,27 @@ class CustomerController extends Controller
         'data' => $customer,
     ], 200);
 }
+
+public function destroy($id): JsonResponse
+{
+    $customer = Customer::find($id);
+
+    if(!$customer){
+        return response()->json([
+            'success'=>false,
+            'message'=>'Customer not found',
+        ],404);
+    }
+    if($customer->orders()->exists()){
+        return response()->json([
+            'success'=>false,
+            'message'=>'Cannot delete customer becasue they have existing orders',
+        ],409);
+    }
+    $customer->delete();
+    return response()->json([
+        'success'=>true,
+        'message'=>'customer deleted successfully',
+    ],200);
+}
 }

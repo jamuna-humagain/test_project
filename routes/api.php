@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\ProductAttributeAssignmentController;
 use App\Http\Controllers\Admin\ProductVariantController;
 use App\Http\Controllers\Admin\ProductCustomFieldController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Models\Category;
@@ -61,6 +62,8 @@ Route::prefix('admin')->group(function () {
         Route::post('/customers',[CustomerController::class,'store']);
         Route::put('/customers/{id}',[CustomerController::class,'update']);
         Route::delete('/customers/{id}',[CustomerController::class,'destroy']);
+
+        Route::get('/dashboard',[DashboardController::class,'index']);
      
 
         
