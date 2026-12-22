@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
     'admin' => \App\Http\Middleware\EnsureAdmin::class,
     'customer'=>\App\Http\Middleware\EnsureCustomer::class,
 ]);
+$middleware->redirectGuestsTo(
+    fn($request) => $request->is('api/*') ? null : '/login'
+);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

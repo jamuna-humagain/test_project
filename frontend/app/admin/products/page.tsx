@@ -11,6 +11,7 @@ interface Product {
   price: string;
   stock: number;
   image: string | null;
+  image_url :string | null;
   status: boolean;
   category?: {
     id: number;
@@ -195,6 +196,10 @@ const handleUpdate = async(e:React.FormEvent<HTMLFormElement>
     
   }catch(error:any){
     console.error("product update error:",error);
+
+    console.log("HTTP status:", error.response?.status);
+    console.log("Laravel response",error.response?.data);
+    console.log("Validation errors:",error.response?.data?.errors);
 
     const errors = error.response?.data?.errors;
 
@@ -601,9 +606,9 @@ const handleDelete = async (productId:number) => {
               {products.map((product) => (
                 <tr key={product.id}>
                   <td style={{ padding: "12px", borderBottom: "1px solid #eee" }}>
-                    {product.image ? (
+                    {product.image_url ? (
                       <img
-                        src={`http://127.0.0.1:8000/storage/${product.image}`}
+                        src={product.image_url}
                         alt={product.name}
                         style={{
                           width: "65px",

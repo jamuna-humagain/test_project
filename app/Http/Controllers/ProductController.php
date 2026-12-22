@@ -20,6 +20,15 @@ class ProductController extends Controller
             'customFields',
         ])->latest()->get();
 
+        $products->each(function ($product) {
+            $product->image_url = $product->image
+            ? Storage::disk('s3')->temporaryUrl(
+                $product->image,
+                now()->addMinutes(30)
+            )
+            :null;
+        });
+
         return response()->json([
             'success' => true,
             'message' => 'Products retrieved successfully',
@@ -71,7 +80,7 @@ class ProductController extends Controller
     }
 
    
-    public function update(UpdateProductRequest $request, $id)
+       public function update(UpdateProductRequest $request, $id)
     {
         $product = Product::find($id);
 
@@ -81,26 +90,47 @@ class ProductController extends Controller
                 'message' => 'Product not found',
             ], 404);
         }
+      
 
         $validated = $request->validated();
 
-        if ($request->hasFile('image')) {
+        $oldImage = $product->image;
+        $newImagePath = null;
 
-            if ($product->image) {
-                Storage::disk('public')->delete($product->image);
+        if($request->hasFile('image')) {
+            $newImagePath = Storage::disk('s3')->putFile(
+                'products',
+                $request->file('image')
+            );
+
+            if(!$newImagePath) {
+                return response()->json([
+                    'success'=> false,
+                    'message' => 'Image upload failed',
+                ],500);
             }
 
-            $validated['image'] = $request->file('image')
-                ->store('products', 'public');
+            $validated['image'] = $newImagePath;
         }
 
-        $product->update($validated);
+        try{
+            $product->update($validated);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Product updated successfully',
-            'data' => $product->fresh()->load('category'),
-        ], 200);
+            if($newImagePath && $oldImage){
+                Storage::disk('s3')->delete($oldImage);
+            }
+
+            return response()->json([
+                'success'=>true,
+                'message'=>'Product updated successfully',
+                'data'=>$product->fresh()->load('category'),
+            ],200);
+        } catch(\Throwable $e){
+            if($newImagePath){
+                Storage::disk('s3')->delete($newImagePath);
+            }
+            throw $e;
+        }
     }
 
     
