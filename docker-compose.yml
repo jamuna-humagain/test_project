@@ -1,4 +1,3 @@
-
 services:
   minio:
     image: cgr.dev/chainguard/minio:latest
@@ -19,5 +18,16 @@ services:
 
     restart: unless-stopped
 
+  mailhug:
+    build:
+      context: ./MailHug
+
+    container_name: mailhug-server
+
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
 volumes:
   minio_data:
+
