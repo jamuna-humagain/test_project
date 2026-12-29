@@ -65,3 +65,4 @@ class SendTestEmailJob implements ShouldQueue
         ]);
     }
 }
+
