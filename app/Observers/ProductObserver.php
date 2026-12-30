@@ -3,7 +3,8 @@
 namespace App\Observers;
 
 use App\Models\Product;
-use Log;
+use App\Models\ProductAudit;
+use Illuminate\Support\Facades\Log;
 
 class ProductObserver
 {
@@ -20,20 +21,38 @@ class ProductObserver
             'stock'=>$product->stock,
 
         ]);
-    }
 
-    public function creating(Product $product) : void
-    {
-        Log::info('New product creating',[
+        Log::info('Before creation audit',[
             'product_id'=>$product->id,
-            'name'=>$product->name,
+        ]);
+
+        $audit = ProductAudit::create([
+            'product_id'=>$product->id,
+            'event'=>'created',
+            'old_values'=>null,
+            'new-values'=>$product->only([
+                'category_id',
+                'name',
+                'description',
+                'price',
+                'stock',
+                'images',
+                'status',
+            ]),
+        ]);
+        Log::info('AFTER creation audit',[
+            'audit_id'=>$audit->id,
+            'exists'=>$audit->exists,
+            'new_values' => $audit->new_values,
         ]);
     }
 
-    public function updating(Product $product) : void{
-        Log::info('product is updating',[
+    public function creating(Product $product): void
+    {
+        Log::info('product being created',[
             'product_id'=>$product->id,
             'name'=>$product->name,
+
         ]);
     }
 
@@ -53,17 +72,51 @@ class ProductObserver
     // }
 
 
-    public function updated(Product $product): void
+    // public function updated(Product $product): void
+    // {
+    //     if($product->wasChanged('price')){
+    //     Log::info('product price changed',[
+    //         'product_id'=>$product->id,
+    //         'old_price'=>$product->getOriginal('price'),
+    //         'new_price'=>$product->price,
+    //     ]);
+    //     }
+    // }
+
+    public function updated(Product $product) : void
     {
-        if($product->wasChanged('price')){
-        Log::info('product price changed',[
-            'product_id'=>$product->id,
-            'old_price'=>$product->getOriginal('price'),
-            'new_price'=>$product->price,
-        ]);
+        $changes = $product->getChanges();
+        $previous = $product->getPrevious();
+
+        $oldValues = [];
+        $newValues = [];
+
+        foreach($changes as $key => $newValue){
+            if(in_array($key,['updated_at'])){
+                continue;
+            }
+            $oldValues[$key] = $previous[$key] ?? null;
+            $newValues[$key] = $newValue;
         }
+
+        if(empty($newValues)){
+            return;
+        }
+        ProductAudit::create([
+            'product_id'=>$product->id,
+            'event'=>'updated',
+            'old_values'=>$oldValues,
+            'new_values'=>$newValues
+        ]);
+
     }
     
+    public function updating(Product $product): void{
+        Log::info('Product being updated',[
+            'product_id'=>$product->id,
+            'name'=>$product->name,
+        ]);
+    }
 
     /**
      * Handle the Product "deleted" event.

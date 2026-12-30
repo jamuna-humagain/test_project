@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+// use Log;
 
 class Product extends Model
 {
@@ -46,4 +47,23 @@ public function customFields(): HasMany
 {
     return $this->hasMany(ProductCustomField::class);
 }
+
+//Registering  model event directly.
+// protected static function booted() : void
+// {
+//     static::created(function(Product $product) {
+//         Log::info('product created directly from model',[
+//             'product_id' => $product->id,
+//             'name'=>$product->name,
+//         ]);
+//     });
+// }
+
+
+public function audits():HasMany
+{
+    return $this->hasMany(ProductAudit::class);
+}
+
+
 }
