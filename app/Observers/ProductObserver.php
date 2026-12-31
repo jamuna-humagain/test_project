@@ -4,16 +4,24 @@ namespace App\Observers;
 
 use App\Models\Product;
 use App\Models\ProductAudit;
+use DB;
+use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 use Illuminate\Support\Facades\Log;
 
-class ProductObserver
+class ProductObserver implements ShouldHandleEventsAfterCommit
 {
     /**
      * Handle the Product "created" event.
      */
     public function created(Product $product): void
     {
-        Log::info('New product created',[
+        
+    Log::info('CREATED OBSERVER EXECUTED', [
+    'product_id' => $product->id,
+    'transaction_level' => DB::transactionLevel(),
+]);
+    
+    Log::info('New product created',[
             'product_id'=>$product->id,
             'name'=>$product->name,
             'description'=>$product->description,

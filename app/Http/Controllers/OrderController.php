@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\OrderPlaced;
 use App\Http\Requests\StoreOrderRequest;
 use App\Http\Requests\UpdateOrderStatusRequest;
 use App\Models\Order;
@@ -272,6 +273,8 @@ class OrderController extends Controller
 
         $order->load('orderItems.product', 'orderItems.productVariant');
 
+        OrderPlaced::dispatch($order);
+        
         return response()->json([
             'success' => true,
             'message' => 'Order placed successfully.',
